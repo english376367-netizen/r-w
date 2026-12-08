@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>English Writing Practice – Grade 7</title>
+<style>
+:root{--blue:#2358bd;--purple:#7650c8;--ink:#1d2940;--muted:#68758d}
+*{box-sizing:border-box}
+body{margin:0;background:#f1f6ff;color:var(--ink);font-family:Arial,sans-serif}
+header{background:linear-gradient(110deg,var(--blue),var(--purple));color:#fff;text-align:center;padding:22px 12px}
+header h1{font-size:clamp(22px,4vw,30px);margin:0}header p{margin:7px 0 0}
+main{max-width:980px;margin:20px auto;padding:0 12px 36px}
+.card{background:#fff;border-radius:17px;padding:18px;box-shadow:0 8px 25px #243b6712}
+#login{max-width:430px;margin:55px auto;text-align:center}
+input{width:100%;font-size:17px;padding:13px;border:2px solid #cfdaec;border-radius:10px;margin:8px 0}
+button{cursor:pointer;border:0;border-radius:10px;padding:11px 15px;font-size:15px;font-weight:700}
+button:disabled{opacity:.45;cursor:not-allowed}
+.primary{background:var(--blue);color:#fff}.secondary{background:#eaf0fb;color:#244b96}
+.warning{background:#fff0e4;color:#a34b13}.hidden{display:none!important}
+.topline{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.pill{background:#edf3ff;color:#2451a2;border-radius:30px;padding:8px 12px;font-size:14px;font-weight:700}
+.nav{display:flex;flex-wrap:wrap;gap:7px;margin:15px 0}
+.nav button{width:40px;height:40px;padding:0;background:#e8edf6;color:#30415e}
+.nav button.current{background:var(--blue);color:#fff;outline:3px solid #c8d8ff}
+.nav button.done{background:#dff7e9;color:#087344}
+.nav button.wrong{background:#ffe4e7;color:#a52234}
+.nav button.hinted{box-shadow:inset 0 0 0 2px #e9b33f}
+.small{font-size:13px;color:var(--muted);line-height:1.5}
+.section{display:inline-block;background:#fff0d8;color:#915800;border-radius:8px;padding:7px 10px;font-size:13px;font-weight:700;margin:17px 0 10px}
+.question{font-size:21px;line-height:1.55;font-weight:700;margin:6px 0 8px}
+.givenHint{display:inline-block;background:#fff4d8;color:#8a5700;border:1px solid #f0d58b;border-radius:9px;padding:7px 11px;font-weight:700;margin:0 0 14px;line-height:1.45}
+.answerLabel{font-size:14px;font-weight:700;color:#465570}
+textarea{display:block;width:100%;min-height:94px;resize:vertical;border:2px solid #cbd8ee;border-radius:12px;padding:13px;font:17px/1.5 Arial,sans-serif;color:var(--ink);margin:8px 0}
+textarea:focus,input:focus{outline:3px solid #dbe6ff;border-color:#6f91df}
+.actionrow{display:flex;flex-wrap:wrap;gap:9px;margin-top:12px}
+.hint,.feedback{margin-top:14px;padding:13px 15px;border-radius:12px;line-height:1.6}
+.hint{display:none;background:#fff8df;border:1px solid #f0d98a;color:#76520a}
+.hint.show{display:block}
+.feedback{display:none}
+.feedback.show{display:block}
+.feedback.good{background:#e9fff1;color:#08683a}
+.feedback.bad{background:#fff0f1;color:#982331}
+.feedback b{display:block;margin-bottom:5px}
+.translation{margin-top:9px;padding-top:9px;border-top:1px solid #0002}
+.controls{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:20px}
+.controls .right{display:flex;gap:8px}
+@media(max-width:600px){.card{padding:14px}.question{font-size:18px}.nav button{width:36px;height:36px}.controls button,.actionrow button{flex:1}}
+/* Prevent selecting/copying the exercise text; keep answer input editable. */
+body,header,.card,.nav,.question,.small,.section{ -webkit-user-select:none; user-select:none}
+textarea,input{-webkit-user-select:text;user-select:text}
+</style>
+</head>
+<body>
+<header><h1>English Writing Practice</h1><p>Grade 7 · Complete the answers and rewrite the sentences · 16 Questions</p></header>
+<main>
+<section id="login" class="card">
+<h2>Enter the password</h2>
+<p>Please enter the password to start.</p>
+<input id="password" type="password" inputmode="numeric" placeholder="Password">
+<button class="primary" style="width:100%" onclick="unlock()">Start</button>
+<p id="loginError" style="color:#c32b3b"></p>
+</section>
+
+<section id="workspace" class="hidden">
+<div class="card">
+<div class="topline">
+<span class="pill">16 questions · One exercise</span>
+<span class="pill" id="progress"></span>
+<span class="pill" id="score"></span>
+</div>
+<div class="nav" id="nav" aria-label="Choose a question"></div>
+<div class="small">Select any question number. Each answer can be checked once. Use Reset for that question if you want to try it again.</div>
+
+<div class="section" id="section"></div>
+<div class="question" id="question"></div>
+<div class="givenHint" id="givenHint"></div>
+<label class="answerLabel" for="answer">YOUR ANSWER</label>
+<textarea id="answer" placeholder="Write your complete answer here..." spellcheck="false" autocapitalize="off"></textarea>
+
+<div class="actionrow">
+<button class="secondary" id="hintBtn" onclick="toggleHint()">HINT</button>
+<button class="primary" id="checkBtn" onclick="checkAnswer()">CHECK</button>
+<button class="warning" id="resetBtn" onclick="resetQuestion()">RESET THIS QUESTION</button>
+</div>
+<div class="hint" id="hint"></div>
+<div class="feedback" id="feedback" aria-live="polite"></div>
+
+<div class="controls">
+<button class="secondary" id="previousBtn" onclick="move(-1)">Previous</button>
+<div class="right">
+<button class="secondary" id="nextBtn" onclick="move(1)">Next</button>
+</div>
+</div>
+</div>
+</section>
+</main>
+<script>
+const questions=[{"section": "Exercise 3 · Complete the answers", "prompt": "How many books are there on the shelf?", "hint": "There are + lots of + danh từ đếm được số nhiều + ...", "answer": "There are lots of books on the shelf.", "why": "Câu hỏi How many dùng để hỏi số lượng danh từ đếm được số nhiều. Khi trả lời, dùng There are + lots of + danh từ số nhiều. “Books” là danh từ đếm được số nhiều.", "vi": "Có rất nhiều sách trên kệ.", "given": "(lots of)"}, {"section": "Exercise 3 · Complete the answers", "prompt": "How many days did you spend in Nha Trang?", "hint": "I spent + số lượng + đơn vị thời gian + địa điểm.", "answer": "I spent three days in Nha Trang.", "why": "Câu hỏi dùng thì quá khứ đơn với “did”, nên câu trả lời dùng động từ quá khứ “spent” (quá khứ của spend). “Three days” nghĩa là ba ngày.", "vi": "Tôi đã dành ba ngày ở Nha Trang.", "given": "(three)"}, {"section": "Exercise 3 · Complete the answers", "prompt": "How much beef do you have?", "hint": "I have + a kilo of + danh từ không đếm được.", "answer": "I have a kilo of beef.", "why": "How much dùng để hỏi lượng của danh từ không đếm được. Công thức trả lời: S + have/has + số lượng/đơn vị + of + danh từ. “A kilo of beef” là một ki-lô-gam thịt bò.", "vi": "Tôi có một ki-lô-gam thịt bò.", "given": "(a kilo)"}, {"section": "Exercise 3 · Complete the answers", "prompt": "How many tomatoes are there in the fridge?", "hint": "There are + số lượng + danh từ đếm được số nhiều + ...", "answer": "There are five tomatoes in the fridge.", "why": "Tomatoes là danh từ đếm được số nhiều, vì vậy dùng “There are”. Sau số five, danh từ phải ở dạng số nhiều: tomatoes.", "vi": "Có năm quả cà chua trong tủ lạnh.", "given": "(five)"}, {"section": "Exercise 3 · Complete the answers", "prompt": "How much information does she have about him?", "hint": "She has + some + danh từ không đếm được + ...", "answer": "She has some information about him.", "why": "Information là danh từ không đếm được nên không thêm -s và không dùng many. “Some” thường dùng trong câu khẳng định với danh từ không đếm được. Chủ ngữ “she” đi với “has”.", "vi": "Cô ấy có một vài thông tin về anh ấy.", "given": "(some)"}, {"section": "Exercise 3 · Complete the answers", "prompt": "How much time do we have to finish the project?", "hint": "We have + a lot of + danh từ không đếm được + ...", "answer": "We have a lot of time to finish the project.", "why": "Time là danh từ không đếm được. “A lot of” dùng được với danh từ không đếm được để chỉ nhiều. Sau “we” dùng động từ “have”.", "vi": "Chúng ta có rất nhiều thời gian để hoàn thành dự án.", "given": "(a lot of)"}, {"section": "Exercise 5 · Rewrite the sentences", "prompt": "There is beef and chicken in the menu.", "hint": "The menu + has + danh từ/cụm danh từ ...", "answer": "The menu has beef and chicken.", "why": "Viết lại câu với chủ ngữ “The menu”. Dùng “has” vì “the menu” là chủ ngữ số ít. Cấu trúc: S số ít + has + ...", "vi": "Thực đơn có thịt bò và thịt gà.", "given": "(The menu + has + ...)"}, {"section": "Exercise 5 · Rewrite the sentences", "prompt": "I like salad best.", "hint": "Salad + is + my favorite + danh từ ...", "answer": "Salad is my favorite food.", "why": "“Like ... best” có thể viết lại bằng cấu trúc “... is my favorite ...”. “Salad” là món ăn nên dùng “food”.", "vi": "Sa-lát là món ăn yêu thích nhất của tôi.", "given": "(Salad + is + my favorite food)"}, {"section": "Exercise 5 · Rewrite the sentences", "prompt": "The market does not have any carrots.", "hint": "There + aren't + any + danh từ đếm được số nhiều + địa điểm.", "answer": "There aren't any carrots at the market.", "why": "Chuyển cấu trúc “does not have” sang “There aren't any ...”. “Carrots” là danh từ đếm được số nhiều nên dùng “are not/aren't”. “Any” thường xuất hiện trong câu phủ định.", "vi": "Ở chợ không có củ cà rốt nào.", "given": "(There + aren't + any + plural noun + ...)"}, {"section": "Exercise 5 · Rewrite the sentences", "prompt": "How much is a bowl of noodles?", "hint": "How much + does + chủ ngữ số ít + cost?", "answer": "How much does a bowl of noodles cost?", "why": "Dùng cấu trúc hỏi giá: How much + does + chủ ngữ số ít + cost? “A bowl” là chủ ngữ số ít nên dùng trợ động từ “does”; sau does, động từ giữ nguyên mẫu “cost”.", "vi": "Một tô mì giá bao nhiêu?", "given": "(How much + does + singular subject + cost?)"}, {"section": "Exercise 5 · Rewrite the sentences", "prompt": "How many kilos of rice would you like?", "hint": "How many + danh từ số nhiều + do + you + want?", "answer": "How many kilos of rice do you want?", "why": "“Would you like” có thể được thay bằng “do you want” mà vẫn giữ ý hỏi mong muốn. Với chủ ngữ “you” ở hiện tại đơn, dùng “do”.", "vi": "Bạn muốn bao nhiêu ki-lô-gam gạo?", "given": "(How many + plural noun + do + you + want?)"}, {"section": "Exercise 5 · Rewrite the sentences", "prompt": "There are some bananas on the table.", "hint": "It + has + some + danh từ ...", "answer": "It has some bananas on the table.", "why": "Theo đáp án trong tài liệu, đổi “There are ...” thành “It has ...”. “It” là chủ ngữ ngôi thứ ba số ít nên dùng “has”.", "vi": "Có một vài quả chuối trên bàn.", "given": "(It + has + ...)"}, {"section": "Exercise 5 · Rewrite the sentences", "prompt": "There is some milk in the bottle.", "hint": "Some milk + is + ...", "answer": "Some milk is in the bottle.", "why": "Đưa cụm “Some milk” lên làm chủ ngữ. “Milk” là danh từ không đếm được nên dùng động từ “is”.", "vi": "Có một ít sữa ở trong chai.", "given": "(Some milk + is + ...)"}, {"section": "Exercise 5 · Rewrite the sentences", "prompt": "Beef noodle soup is my favorite food.", "hint": "My favorite food + is + tên món ăn.", "answer": "My favorite food is beef noodle soup.", "why": "Đảo vị trí để đưa “My favorite food” lên làm chủ ngữ. Cấu trúc: My favorite food is + tên món ăn.", "vi": "Món ăn yêu thích của tôi là phở bò.", "given": "(My favorite food + is + ...)"}, {"section": "Exercise 5 · Rewrite the sentences", "prompt": "I like drinking coffee.", "hint": "Coffee + is + my favorite drink.", "answer": "Coffee is my favorite drink.", "why": "Viết lại ý thích bằng cấu trúc “X is my favorite drink”. “Coffee” là đồ uống nên dùng “drink”.", "vi": "Cà phê là đồ uống yêu thích của tôi.", "given": "(Coffee + is + my favorite drink)"}, {"section": "Exercise 5 · Rewrite the sentences", "prompt": "I eat chicken noodle soup in the morning.", "hint": "I + have + tên món ăn + thời gian.", "answer": "I have chicken noodle soup in the morning.", "why": "Trong ngữ cảnh nói về ăn các bữa/món ăn, “have” có thể thay cho “eat”. Cấu trúc: have + tên món ăn.", "vi": "Tôi ăn mì gà vào buổi sáng.", "given": "(I + have + ... + in the morning)"}];
+let current=0;
+const attempts=questions.map(()=>({checked:false,correct:false,value:"",hint:false}));
+function unlock(){
+ if(document.getElementById('password').value==='367'){
+  document.getElementById('login').classList.add('hidden');
+  document.getElementById('workspace').classList.remove('hidden');
+  render();
+ }else document.getElementById('loginError').textContent='Incorrect password. Please try again.';
+}
+document.getElementById('password').addEventListener('keydown',e=>{if(e.key==='Enter')unlock()});
+
+function normalize(s){
+ return s.toLowerCase()
+  .replace(/[’‘]/g,"'")
+  .replace(/[.!?,;:]/g,"")
+  .replace(/\s+/g," ")
+  .trim();
+}
+function render(){
+ const q=questions[current],a=attempts[current];
+ const done=attempts.filter(x=>x.checked).length;
+ const score=attempts.filter(x=>x.checked&&x.correct).length;
+ document.getElementById('progress').textContent=`Question ${current+1} / ${questions.length}`;
+ document.getElementById('score').textContent=`Score: ${score} / ${questions.length}`;
+ document.getElementById('section').textContent=q.section;
+ document.getElementById('question').textContent=`${current+1}. ${q.prompt}`;
+ document.getElementById('givenHint').textContent=q.given||'';
+ const nav=document.getElementById('nav');nav.innerHTML='';
+ questions.forEach((item,i)=>{
+  const b=document.createElement('button'),st=attempts[i];
+  b.textContent=i+1;
+  b.className=(i===current?'current ':'')+(st.checked?(st.correct?'done':'wrong'):'');
+  b.title=`Question ${i+1}${st.checked?' – checked':''}`;
+  b.onclick=()=>{current=i;render()};
+  nav.appendChild(b);
+ });
+ const input=document.getElementById('answer');
+ input.value=a.value;
+ input.disabled=a.checked;
+ document.getElementById('checkBtn').disabled=a.checked;
+ document.getElementById('hint').className='hint'+(a.hint?' show':'');
+ document.getElementById('hint').innerHTML=a.hint?`<b>Grammar hint:</b> ${q.hint}`:'';
+ document.getElementById('hintBtn').textContent=a.hint?'HIDE HINT':'HINT';
+ const fb=document.getElementById('feedback');
+ if(a.checked){
+  fb.className='feedback show '+(a.correct?'good':'bad');
+  fb.innerHTML=`<b>${a.correct?'Correct! Well done.':'Not quite. Compare your answer with the suggested answer below.'}</b>
+   <div><b>Suggested answer:</b> ${q.answer}</div>
+   <div><b>Giải thích cấu trúc ngữ pháp:</b> ${q.why}</div>
+   <div class="translation"><b>Nghĩa tiếng Việt cả câu:</b> ${q.vi}</div>`;
+ }else{fb.className='feedback';fb.innerHTML=''}
+ document.getElementById('previousBtn').disabled=current===0;
+ document.getElementById('nextBtn').textContent=current===questions.length-1?'Finish':'Next';
+}
+function toggleHint(){
+ const a=attempts[current];a.hint=!a.hint;render();
+}
+function checkAnswer(){
+ const a=attempts[current],q=questions[current];
+ if(a.checked)return;
+ const value=document.getElementById('answer').value.trim();
+ if(!value){document.getElementById('answer').focus();return}
+ a.checked=true;a.value=value;a.correct=normalize(value)===normalize(q.answer);
+ render();
+}
+function resetQuestion(){
+ const a=attempts[current];
+ attempts[current]={checked:false,correct:false,value:"",hint:a.hint};
+ render();
+ document.getElementById('answer').focus();
+}
+function move(step){
+ if(step<0&&current>0)current--;
+ else if(step>0&&current<questions.length-1)current++;
+ else if(step>0&&current===questions.length-1){showSummary();return}
+ render();
+}
+function showSummary(){
+ const score=attempts.filter(x=>x.checked&&x.correct).length;
+ const done=attempts.filter(x=>x.checked).length;
+ document.getElementById('section').textContent='EXERCISE SUMMARY';
+ document.getElementById('question').textContent=`You have checked ${done} out of ${questions.length} questions.`;
+ document.getElementById('answer').classList.add('hidden');
+ document.querySelector('.answerLabel').classList.add('hidden');
+ document.querySelector('.actionrow').classList.add('hidden');
+ document.getElementById('hint').classList.remove('show');
+ const fb=document.getElementById('feedback');fb.className='feedback show good';
+ fb.innerHTML=`<b>Final score: ${score} / ${questions.length}</b><div>Correct: ${score}<br>Incorrect or not checked: ${questions.length-score}</div>`;
+ document.getElementById('nav').innerHTML='';
+ document.getElementById('previousBtn').disabled=true;
+ document.getElementById('nextBtn').textContent='Back to question 1';
+ document.getElementById('nextBtn').onclick=()=>{
+  document.getElementById('answer').classList.remove('hidden');
+  document.querySelector('.answerLabel').classList.remove('hidden');
+  document.querySelector('.actionrow').classList.remove('hidden');
+  document.getElementById('nextBtn').onclick=()=>move(1);
+  current=0;render();
+ };
+}
+// Disable copying exercise content and context-menu actions.
+document.addEventListener('copy',e=>e.preventDefault());
+document.addEventListener('cut',e=>e.preventDefault());
+document.addEventListener('contextmenu',e=>e.preventDefault());
+document.addEventListener('keydown',e=>{
+ if((e.ctrlKey||e.metaKey)&&['c','x','a','s','p'].includes(e.key.toLowerCase())){
+  if(e.target===document.getElementById('answer')&&['c','x','a'].includes(e.key.toLowerCase())){e.preventDefault();return}
+  e.preventDefault();
+ }
+});
+</script>
+</body></html>
